@@ -56,13 +56,13 @@ export function createPrinter() {
       })
     },
 
-    async openDrawer({ host, port = 9100 } = {}) {
-      // For network-enabled printers: send ESC/POS cash drawer kick command
-      // ESC p m t1 t2 -> 0x1B 0x70 0x00 0x19 0xFA
+    async openDrawer({ host, port = 9100, pin = 0, t1 = 0x19, t2 = 0xfa } = {}) {
+      // For network-enabled ESC/POS printers (e.g., Epson TM-T20III)
+      // ESC p m t1 t2 -> 0x1B 0x70 <pin> <t1> <t2>
       if (!host) {
         throw new Error('Open drawer requires a network printer host (IP)')
       }
-      const payload = Buffer.from([0x1b, 0x70, 0x00, 0x19, 0xfa])
+      const payload = Buffer.from([0x1b, 0x70, Number(pin) ? 0x01 : 0x00, t1 & 0xff, t2 & 0xff])
       await new Promise((resolve, reject) => {
         const socket = new net.Socket()
         socket.setTimeout(2000)
