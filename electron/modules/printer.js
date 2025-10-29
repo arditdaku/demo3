@@ -1,10 +1,8 @@
-import { BrowserWindow } from 'electron'
-import net from 'node:net'
-import { createRequire } from 'node:module'
-const require = createRequire(import.meta.url)
+const { BrowserWindow } = require('electron')
+const net = require('node:net')
 const { PosPrinter } = require('electron-pos-printer')
 
-export function createPrinter() {
+function createPrinter() {
   return {
     async listPrinters() {
       const win = BrowserWindow.getAllWindows()[0]
@@ -92,3 +90,5 @@ function row(left, right, width = 32) {
   const spaces = Math.max(1, width - l.length - r.length)
   return l + ' '.repeat(spaces) + r
 }
+
+module.exports = { createPrinter }
